@@ -594,7 +594,7 @@
     /* ── 3열 카드 그리드 (B마트형) ── */
     .grid3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       padding: 0 12px 6px;
     }
@@ -602,6 +602,7 @@
       position: relative;
       display: flex;
       flex-direction: column;
+      min-width: 0;   /* 긴 메타 텍스트가 와도 3열 폭이 흔들리지 않게 */
       background: #fff;
       border: 1px solid #eef0f3;
       border-radius: 12px;
@@ -629,7 +630,9 @@
       height: 100%;
       object-fit: contain;
     }
-    /* 3열 카드: 사진 위 색 배지 대신 제품명 아래 한 줄 회색 메타 텍스트 */
+    /* 3열 카드: 사진 위 색 배지 대신 제품명 아래 회색 메타 텍스트
+       — 배지 + 한정·재출시 같은 조건 라벨을 '·'로 이어 표시. 색칩 없이 이 회색(#98a1ab) 일반 텍스트만 쓴다.
+       한 줄에 다 안 들어가면 자연스럽게 줄바꿈(라벨이 말줄임으로 숨지 않게) */
     .card-meta {
       margin-top: 2px;
       min-height: 12px;
@@ -638,36 +641,25 @@
       letter-spacing: -0.2px;
       line-height: 1.25;
       color: #98a1ab;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    /* 카드 메타 토큰: '라벨 ·' 단위로 묶어 줄바꿈이 '·' 앞에서 끊기지 않게 한다 */
+    .card-meta .mtok {
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    /* 한정·수량한정·재출시·선행출시 같은 조건 라벨 칩 (2026-12-29 신상부터) — 카드·목록·상세 모달 공용 */
-    .card-labels {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 2px;
-      margin-top: 3px;
-    }
-    .lab {
-      display: inline-block;
-      font-size: 8px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
+    /* 리스트 뷰·상세 모달의 조건 라벨 — 색칩 없이 카드 메타와 같은 회색 일반 텍스트 */
+    .meta-labels {
+      color: #98a1ab;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
       line-height: 1.25;
-      padding: 1px 3.5px;
-      border-radius: 4px;
-      white-space: nowrap;
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
-    .lab-rerelease { color: #1864ab; background: #e7f5ff; }  /* 재출시 — 블루 */
-    .lab-qty       { color: #c2255c; background: #fff0f6; }  /* 수량한정 — 로즈 */
-    .lab-first     { color: #087f5b; background: #e6fcf5; }  /* 선행출시 — 틸 */
-    .lab-limit     { color: #5f3dc4; background: #f3f0ff; }  /* 한정·기간한정·점포한정 — 퍼플 */
-    .lab-wrap {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 2px;
-      align-items: center;
+    .row-info .row-badges .meta-labels {
+      align-self: center;
     }
     .card-name {
       margin-top: 7px;
@@ -4403,40 +4395,31 @@
       return `<span class="badge ${badgeCls(name)}">${name}</span>`;
     }
 
-    // 조건 라벨(재출시·수량한정·한정·선행출시 …) — 상품 데이터 labels 배열을 칩으로 그린다
-    function labelClass(text) {
-      const t = String(text || "");
-      if (t.indexOf("재출시") >= 0 || t.indexOf("재등장") >= 0) return "lab-rerelease";
-      if (t.indexOf("수량") >= 0) return "lab-qty";
-      if (t.indexOf("선행") >= 0) return "lab-first";
-      return "lab-limit";
-    }
-    function labelChipsHtml(item) {
-      const list = (item && Array.isArray(item.labels)) ? item.labels : [];
-      if (!list.length) return "";
-      return list.map(t => `<span class="lab ${labelClass(t)}">${t}</span>`).join("");
-    }
-    function cardLabelsHtml(item) {
-      const chips = labelChipsHtml(item);
-      return chips ? `<div class="card-labels">${chips}</div>` : "";
+    // 조건 라벨(재출시·수량한정·한정·선행출시 …) — 색칩 없이 회색 일반 텍스트로만 표시한다
+    // (2026-12-29 사용자 지시: 색을 넣으면 난잡하니 원본 conbini-list의 .card-meta처럼 회색 텍스트로 통일)
+    function labelList(item) {
+      return (item && Array.isArray(item.labels)) ? item.labels : [];
     }
     function labelSearchText(item) {
-      return (item && Array.isArray(item.labels)) ? item.labels.join(" ") : "";
+      return labelList(item).join(" ");
+    }
+    function labelTextHtml(item) {
+      const list = labelList(item);
+      return list.length ? `<span class="meta-labels">${list.join(" · ")}</span>` : "";
     }
 
-    // 상품 배지 목록: 기본 배지(tag) + 테마 멀티 배지(혼술템·체력회복템·조식·모닝템·귀국 캐리어템·저당·단백질템) + 조건 라벨
+    // 상품 배지 목록: 기본 배지(tag) + 테마 멀티 배지(혼술템·체력회복템·조식·모닝템·귀국 캐리어템·저당·단백질템)
+    // (조건 라벨은 색 배지가 아니라 위 labelTextHtml의 회색 메타 텍스트로 따로 붙인다)
     function badgeHtmls(item) {
       const parts = [];
       const main = badgeHtml(item.tag);
       if (main) parts.push(main);
       const flags = flagBadgesHtml(item);
       if (flags) parts.push(flags);
-      const labs = labelChipsHtml(item);
-      if (labs) parts.push(`<span class="lab-wrap">${labs}</span>`);
       return parts;
     }
 
-    // 카드용 짧은 메타 라벨 — 색 배지 대신 제품명 아래 회색 한 줄로 표시
+    // 카드용 짧은 메타 라벨 — 색 배지 대신 제품명 아래 회색 메타 텍스트로 표시
     const BADGE_SHORT = {
       "판매량·인기 1위": "인기 1위",
       "신상·콜라보": "신상",
@@ -4448,12 +4431,21 @@
       "저당·단백질템": "단백질",
       "오미야게 추천템": "오미야게"
     };
-    function badgeMetaText(item) {
+    // 카드 메타 텍스트 토큰: 기본 배지·테마 배지(짧은 이름) + 조건 라벨
+    function metaTokens(item) {
       const names = [];
       const main = badgeName(item.tag);
-      if (main) names.push(main);
-      for (const f of FLAG_BADGES) if (item[f.key]) names.push(f.name);
-      return names.map(n => BADGE_SHORT[n] || n).join(" · ");
+      if (main) names.push(BADGE_SHORT[main] || main);
+      for (const f of FLAG_BADGES) if (item[f.key]) names.push(BADGE_SHORT[f.name] || f.name);
+      return names.concat(labelList(item));
+    }
+    function badgeMetaText(item) {
+      return metaTokens(item).join(" · ");
+    }
+    // 카드용 메타 HTML — '토큰 ·' 단위로 묶어 줄바꿈이 '·' 앞에서 끊기지 않게 한 회색 일반 텍스트
+    function cardMetaInnerHtml(item) {
+      const toks = metaTokens(item);
+      return toks.map((t, i) => `<span class="mtok">${t}${i < toks.length - 1 ? " ·" : ""}</span>`).join(" ");
     }
 
     function regionBadgeHtml(item) {
@@ -4503,8 +4495,7 @@
           ${screen === "omiyage" ? regionBadgeHtml(item) : ""}
           ${thumbHtml(item, "thumb")}
           <div class="card-name">${item.name}</div>
-          ${screen === "shop" ? `<div class="card-meta">${badgeMetaText(item)}</div>` : ""}
-          ${screen === "shop" ? cardLabelsHtml(item) : ""}
+          ${screen === "shop" ? `<div class="card-meta">${cardMetaInnerHtml(item)}</div>` : ""}
           <div class="card-bottom">
             <div class="price">${item.price ? yen(item.price) : "가격 미정"}${wonSubHtml(item.price)}</div>
             <button class="add-circle ${added ? "added" : ""}" onclick="event.stopPropagation(); addToCart('${item.id}')"
@@ -4516,7 +4507,7 @@
 
     function listRow(item) {
       const added = item.qty > 0;
-      const badges = screen === "shop" ? badgeHtmls(item).join("") : "";
+      const badges = screen === "shop" ? badgeHtmls(item).join("") + labelTextHtml(item) : "";
       return `
         <div class="row ${item.purchased ? "purchased" : ""}" onclick="cardClick(event, '${item.id}')">
           <button class="del-btn" onclick="deleteItem(event, '${item.id}')" aria-label="삭제">×</button>
@@ -5291,7 +5282,7 @@
         </div>`;
       document.getElementById("detailBody").innerHTML = `
         <div class="detail-photo" onclick="detailPickImage(event)">${img}</div>
-        <div class="detail-metaline"><span class="detail-store">${storeName}</span>${badgeHtmls(item).join("")}</div>
+        <div class="detail-metaline"><span class="detail-store">${storeName}</span>${badgeHtmls(item).join("")}${labelTextHtml(item)}</div>
         <div class="detail-name">${item.name}</div>
         <div class="detail-price"><b>${item.price ? yen(item.price) : "가격 미정"}</b>${won}</div>
         ${item.desc ? `<div class="detail-desc">${item.desc}</div>` : ""}
