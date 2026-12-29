@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ffffff" />
   <title>일본 편의점 쇼핑</title>
-  <meta name="description" content="일본 편의점(로손·세븐일레븐·패밀리마트) 신상템·혼술 안주·오미야게 274종을 사진·가격·원화 환산·장바구니로 정리한 쇼핑 리스트. 일본어 회화와 점원 보여주기 카드까지." />
+  <meta name="description" content="일본 편의점(로손·세븐일레븐·패밀리마트) 신상템·혼술 안주·오미야게 285종을 사진·가격·원화 환산·장바구니로 정리한 쇼핑 리스트. 일본어 회화와 점원 보여주기 카드까지." />
   <link rel="canonical" href="https://peachrabbitback-commits.github.io/conbini-dex/" />
 
   <!-- 링크 공유 미리보기 (Open Graph / Twitter Card) — og:image는 저장소에 실제 있는 대표 이미지 -->
@@ -13,7 +13,7 @@
   <meta property="og:site_name" content="일본 편의점 쇼핑" />
   <meta property="og:locale" content="ko_KR" />
   <meta property="og:title" content="일본 편의점 쇼핑 — 로손·세븐일레븐·패밀리마트 먹거리 리스트" />
-  <meta property="og:description" content="일본 편의점 신상템·혼술 안주·오미야게 274종을 사진·가격·원화 환산·장바구니로 정리한 쇼핑 리스트." />
+  <meta property="og:description" content="일본 편의점 신상템·혼술 안주·오미야게 285종을 사진·가격·원화 환산·장바구니로 정리한 쇼핑 리스트." />
   <meta property="og:url" content="https://peachrabbitback-commits.github.io/conbini-dex/" />
   <meta property="og:image" content="https://peachrabbitback-commits.github.io/conbini-dex/images/famichiki.jpg" />
   <meta property="og:image:width" content="600" />
@@ -21,7 +21,7 @@
   <meta property="og:image:alt" content="패밀리마트 파미치키" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="일본 편의점 쇼핑 — 로손·세븐일레븐·패밀리마트 먹거리 리스트" />
-  <meta name="twitter:description" content="일본 편의점 신상템·혼술 안주·오미야게 274종을 사진·가격·원화 환산·장바구니로 정리한 쇼핑 리스트." />
+  <meta name="twitter:description" content="일본 편의점 신상템·혼술 안주·오미야게 285종을 사진·가격·원화 환산·장바구니로 정리한 쇼핑 리스트." />
   <meta name="twitter:image" content="https://peachrabbitback-commits.github.io/conbini-dex/images/famichiki.jpg" />
 
   <!-- 오프라인(PWA) · 홈 화면 추가 -->
@@ -641,6 +641,33 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    /* 한정·수량한정·재출시·선행출시 같은 조건 라벨 칩 (2026-12-29 신상부터) — 카드·목록·상세 모달 공용 */
+    .card-labels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin-top: 3px;
+    }
+    .lab {
+      display: inline-block;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+      padding: 1px 3.5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .lab-rerelease { color: #1864ab; background: #e7f5ff; }  /* 재출시 — 블루 */
+    .lab-qty       { color: #c2255c; background: #fff0f6; }  /* 수량한정 — 로즈 */
+    .lab-first     { color: #087f5b; background: #e6fcf5; }  /* 선행출시 — 틸 */
+    .lab-limit     { color: #5f3dc4; background: #f3f0ff; }  /* 한정·기간한정·점포한정 — 퍼플 */
+    .lab-wrap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      align-items: center;
     }
     .card-name {
       margin-top: 7px;
@@ -3324,7 +3351,7 @@
     // 최상단 '✈️ 오미야게' 화면 전용 가게 정보 (편의점 매대 상품이 아닌 공항·백화점·지역 명물)
     const OMIYAGE_STORE = { id: "OMIYAGE", label: "지역·공항 오미야게", logo: null, tabText: "✈️ 오미야게", headerText: "✈️ 지역·공항 오미야게" };
 
-// 카탈로그 데이터(편의점 233종 + 오미야게 41종)는 catalog.js 로 분리했다.
+// 카탈로그 데이터(편의점 244종 + 오미야게 41종)는 catalog.js 로 분리했다.
     // HTML의 script 태그(catalog.js)가 메인 스크립트보다 먼저 실행되어 window.CONBINI_* 를 채운다.
     const CATALOG = window.CONBINI_CATALOG || [];
     const OMIYAGE_CATALOG = window.CONBINI_OMIYAGE_CATALOG || [];
@@ -3393,6 +3420,7 @@
       return ALL_CATALOG.map(p => ({
         id: p.id, name: p.name, store: p.store, region: p.region || null, img: p.img,
         price: p.price, tag: p.tag, honsul: !!p.honsul, recovery: !!p.recovery, morning: !!p.morning, carryon: !!p.carryon, protein: !!p.protein, meat: !!p.meat,
+        labels: Array.isArray(p.labels) ? p.labels.slice() : [],
         desc: p.desc, addedDate: p.addedDate || null,
         qty: 0, purchased: false
       }));
@@ -3410,6 +3438,7 @@
         if (hit.carryon) item.carryon = true;
         if (hit.protein) item.protein = true;
         if (hit.meat) item.meat = true;
+        if (Array.isArray(hit.labels) && hit.labels.length) item.labels = hit.labels.slice();
         if (!item.desc) item.desc = hit.desc;
         if (!item.img) item.img = hit.img;
         if (!item.region) item.region = hit.region || null;
@@ -3464,6 +3493,7 @@
           carryon: typeof o.carryon === "boolean" ? o.carryon : !!(c && c.carryon),
           protein: typeof o.protein === "boolean" ? o.protein : !!(c && c.protein),
           meat: typeof o.meat === "boolean" ? o.meat : !!(c && c.meat),
+          labels: Array.isArray(o.labels) ? o.labels.slice() : (c && Array.isArray(c.labels) ? c.labels.slice() : []),
           desc: typeof o.desc === "string" ? o.desc : (c ? c.desc : ""),
           addedDate: o.addedDate || (c ? (c.addedDate || null) : null),
           qty: typeof o.qty === "number" ? o.qty : 0,
@@ -3491,6 +3521,7 @@
           hit.carryon = !!p.carryon;
           hit.protein = !!p.protein;
           hit.meat = !!p.meat;
+          hit.labels = Array.isArray(p.labels) ? p.labels.slice() : [];
           hit.desc = p.desc;
           hit.price = p.price;
           if (p.addedDate) hit.addedDate = p.addedDate;
@@ -3507,6 +3538,7 @@
           out.push({
             id: p.id, name: p.name, store: p.store, region: p.region || null, img: p.img,
             price: p.price, tag: p.tag, honsul: !!p.honsul, recovery: !!p.recovery, morning: !!p.morning, carryon: !!p.carryon, protein: !!p.protein, meat: !!p.meat,
+            labels: Array.isArray(p.labels) ? p.labels.slice() : [],
             desc: p.desc, addedDate: p.addedDate || null,
             qty: 0, purchased: false
           });
@@ -3819,7 +3851,7 @@
     //   · 배지가 '신상·콜라보'인 상품 → ✨ 신상템
     //   · 배지가 다른 커뮤추천이어도 최근(7일 이내) 추가된 2026년 12월 신제품 → ✨ 신상템 (아래 목록)
     //   · 그 밖의 상시 판매·인기 1위·SNS·커뮤추천·스테디 → ⭐ 스테디템
-    // 세 탭은 겹치지 않고, 편의점 상품 233종이 전부 셋 중 하나에 들어간다.
+    // 세 탭은 겹치지 않고, 편의점 상품 244종이 전부 셋 중 하나에 들어간다.
     // (2026-12-28 1차 정리: 신상템 163 → 65. 삭제 45 · 준스테디 52 · 스테디 1)
     const NEW_ITEM_IDS = new Set([
       "217", // 7프리미엄 오렌지필 초콜릿 — 12/21 전국 발매
@@ -4002,7 +4034,7 @@
         i.store !== OMIYAGE_STORE.id &&
         matchesKind(i, kindTab) &&
         (tab === "전체" || i.store === tab) &&
-        (!q || norm(i.name).includes(q) || norm(i.desc).includes(q) || norm(i.tag).includes(q) || norm(badgeName(i.tag)).includes(q) || FLAG_BADGES.some(f => i[f.key] && norm(f.name).includes(q)))
+        (!q || norm(i.name).includes(q) || norm(i.desc).includes(q) || norm(i.tag).includes(q) || norm(badgeName(i.tag)).includes(q) || FLAG_BADGES.some(f => i[f.key] && norm(f.name).includes(q)) || norm(labelSearchText(i)).includes(q))
       );
       bar.querySelectorAll(".fchip").forEach(chip => {
         const t = chip.dataset.tag || "";
@@ -4371,13 +4403,36 @@
       return `<span class="badge ${badgeCls(name)}">${name}</span>`;
     }
 
-    // 상품 배지 목록: 기본 배지(tag) + 테마 멀티 배지(혼술템·체력회복템·조식·모닝템·귀국 캐리어템·저당·단백질템)
+    // 조건 라벨(재출시·수량한정·한정·선행출시 …) — 상품 데이터 labels 배열을 칩으로 그린다
+    function labelClass(text) {
+      const t = String(text || "");
+      if (t.indexOf("재출시") >= 0 || t.indexOf("재등장") >= 0) return "lab-rerelease";
+      if (t.indexOf("수량") >= 0) return "lab-qty";
+      if (t.indexOf("선행") >= 0) return "lab-first";
+      return "lab-limit";
+    }
+    function labelChipsHtml(item) {
+      const list = (item && Array.isArray(item.labels)) ? item.labels : [];
+      if (!list.length) return "";
+      return list.map(t => `<span class="lab ${labelClass(t)}">${t}</span>`).join("");
+    }
+    function cardLabelsHtml(item) {
+      const chips = labelChipsHtml(item);
+      return chips ? `<div class="card-labels">${chips}</div>` : "";
+    }
+    function labelSearchText(item) {
+      return (item && Array.isArray(item.labels)) ? item.labels.join(" ") : "";
+    }
+
+    // 상품 배지 목록: 기본 배지(tag) + 테마 멀티 배지(혼술템·체력회복템·조식·모닝템·귀국 캐리어템·저당·단백질템) + 조건 라벨
     function badgeHtmls(item) {
       const parts = [];
       const main = badgeHtml(item.tag);
       if (main) parts.push(main);
       const flags = flagBadgesHtml(item);
       if (flags) parts.push(flags);
+      const labs = labelChipsHtml(item);
+      if (labs) parts.push(`<span class="lab-wrap">${labs}</span>`);
       return parts;
     }
 
@@ -4449,6 +4504,7 @@
           ${thumbHtml(item, "thumb")}
           <div class="card-name">${item.name}</div>
           ${screen === "shop" ? `<div class="card-meta">${badgeMetaText(item)}</div>` : ""}
+          ${screen === "shop" ? cardLabelsHtml(item) : ""}
           <div class="card-bottom">
             <div class="price">${item.price ? yen(item.price) : "가격 미정"}${wonSubHtml(item.price)}</div>
             <button class="add-circle ${added ? "added" : ""}" onclick="event.stopPropagation(); addToCart('${item.id}')"
@@ -4526,7 +4582,7 @@
       if (q) {
         visible = visible.filter(i =>
           norm(i.name).includes(q) || norm(i.desc).includes(q) || norm(i.tag).includes(q) ||
-          norm(badgeName(i.tag)).includes(q) || FLAG_BADGES.some(f => i[f.key] && norm(f.name).includes(q)) || norm(regionLabel(i.region)).includes(q));
+          norm(badgeName(i.tag)).includes(q) || FLAG_BADGES.some(f => i[f.key] && norm(f.name).includes(q)) || norm(labelSearchText(i)).includes(q) || norm(regionLabel(i.region)).includes(q));
       }
 
       const purchasedCount = pool.filter(i => i.purchased).length;
